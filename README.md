@@ -8,7 +8,7 @@
 <!-- local-gallery:end -->
 面向 Codex 和可读取技能目录的 AI。根据参考图制作二次元校服角色，在 Blender 调整网格，在实际镜头里检查转面、表情、头发和服装。保留原工程的算法、有效参数和回退办法。仓库提供方法和工具，不包含示例角色的模型文件。
 
-[技能入口](skills/ink-character-original/SKILL.md) · [工具用法](skills/ink-character-original/references/tools.md) · [历史案例](skills/ink-character-original/references/evidence.md)
+[技能入口](skills/ink-character-original/SKILL.md) · [完整流程](skills/ink-character-original/references/process.md) · [外观与比例](skills/ink-character-original/references/aesthetic.md) · [工具用法](skills/ink-character-original/references/tools.md) · [历史案例](skills/ink-character-original/references/evidence.md)
 
 ## 开始前
 
@@ -40,12 +40,26 @@ python tools/install.py
 
 |已有输入|可做的事|工具|
 |---|---|---|
+|视频与多角度站姿|选定时间点取帧，对齐头身和肩线|`reference-frames.mjs`、`proportions.py`|
 |参考与角色局部点位|同姿配准、远眼重现、侧发折角|`review.mjs`、`plates.py`|
 |头部图纸或发束截面|创建可编辑控制网、体积引导线和减环副本|`author.py`|
 |可评估的 Blender 工程|查邻束相交、投影可见性与肩部相对跳动|`check.py`|
-|实际运行端|接入眼睑裁切、连续袖口、椅沿截面和头发动态|`eyes.mjs`、`uniform.mjs`、`dynamics.mjs`|
+|脸部图纸与头部曲面|转头修形、眉眼、笑口与连续表情|`orbit.mjs`、`perform.mjs`、`acting.mjs`|
+|衣片、手部关节和发束|衣领、袖口、裙褶、手势与动态接触|`blouse.py`、`dress.mjs`、`fingers.py`、`contact.mjs`|
+|实际运行端|查明暗、锁定三视图、导出独立表情板|`luma.mjs`、`capture.mjs`、`bake.mjs`、`acting_board.py`|
 
 先按任务选择模块。无需启动整套软件。只处理点位时，进入 `skills/ink-character-original`，复制 `examples/shots.json` 为 `shots.json`，替换为实际读数，用 Node.js 执行 `node scripts/review.mjs shots.json review.json`。
+
+[浏览器和 Blender 接入](skills/ink-character-original/references/runtime.md)列出输入格式、坐标与导出顺序。只需量比例可直接用标准 Python。下面按任务选用，在工作项目内安装。取帧也可以直接设置 `FFMPEG` 环境变量。使用浏览器依赖时将模块放进能解析同一份 Three.js 的项目。Blender 工具需另备对应版本。
+
+```sh
+python -m pip install "Pillow>=10" imageio-ffmpeg
+npm install three@0.178.0 playwright-core@1.55.0
+```
+
+## 能交付什么
+
+这些方法来自实作。已有图纸、控制网或展示页时，可以按模块接入。新项目仍要为角色制作自己的图纸、发束截面、校服纸样、骨架、材质输入与镜头。工具没有附带成品角色或完整运行环境。先用成图判断是否神似，再核对网格和动作。工具检查通过不等于用户认可。
 
 ## 打包
 

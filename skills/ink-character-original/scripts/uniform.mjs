@@ -3,7 +3,7 @@ const {cos, sin} = Math, TAU = Math.PI*2
 const mix = (a,b,x)=>a+(b-a)*x
 const smooth = (a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)}
 
-function guideNormals(g){
+export function guideNormals(g){
  const base=g
  const a=base.attributes.position.array,attr=base.attributes.normal
  const n=attr.array,T=base.index.array

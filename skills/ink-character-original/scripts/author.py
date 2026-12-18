@@ -9,7 +9,7 @@ import bpy
 import bmesh
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from sections import closed_head
+from sections import closed_head, portrait_uv
 from locks import loft, fibres, lock_rows, retained, smooth_rails
 
 
@@ -100,7 +100,7 @@ def new_path(value, ext):
     return target
 
 
-def build(cfg, folder, target, hm_file=None, runtime=False):
+def build(cfg, folder, target, hm_file=None, runtime=False, glb=None):
     unit = float(cfg.get("unit_mm", .565)) / 1000.
     origin = float(cfg.get("origin_y", 310))
     size = float(cfg.get("hm_size", .25))
@@ -126,8 +126,11 @@ def build(cfg, folder, target, hm_file=None, runtime=False):
     bpy.context.scene.collection.children.link(collection)
     report = {}
     if cfg.get("head"):
-        v, f, tags = closed_head(cfg["head"], folder)
+        v, f, tags, chart = closed_head(cfg["head"], folder, with_chart=True)
         head = add_mesh("Head", [position(p) for p in v], f, collection, cfg["head"].get("sub", 1))
+        head["anatomy"] = "face"
+        if cfg["head"].get("basis", "drawn") != "drawn":
+            portrait_uv(head.data, *chart)
         for name, indices in tags.items():
             head.vertex_groups.new(name=name).add(indices, 1., 'REPLACE')
         report["Head"] = {"cage_vertices": len(v), "polygons": len(f)}
@@ -144,15 +147,33 @@ def build(cfg, folder, target, hm_file=None, runtime=False):
         obj = add_mesh(name, [position(p, side) for p in verts], faces, collection,
                        lock.get("sub", 2), uv, n)
         obj["columns"], obj["side"] = n, side
+        obj["id"] = name
+        for attr in ("style", "tint", "seed", "ink", "front", "loose", "slide", "tucked"):
+            if attr in lock:
+                obj[attr] = lock[attr]
         obj["source_rows"] = keep
         report[name] = {"source_rows": len(rows), "retained": keep, "columns": n}
         if lock.get("fibres"):
             vs, fs, uv = fibres(rows, name, side, lock["fibres"], lock.get("fine", False))
-            add_mesh(name+".Lines", [position(p, side) for p in vs], fs, collection, 0, uv)
+            strands = add_mesh(name+".Lines", [position(p, side) for p in vs], fs, collection, 0, uv)
+            strands["carrier"], strands["style"] = name, "Fine"
+            strands["seed"], strands["tint"] = lock.get("seed", 0.), lock.get("tint", 0.)
+            strands["ink"], strands["filaments"] = 0., 1
     if hm_file:
         hairmesh(hm_file, v, f, guides, unit, origin, size)
     if 'FINISHED' not in bpy.ops.wm.save_as_mainfile(filepath=str(target), copy=True, check_existing=True):
         raise RuntimeError("Could not write build")
+    if glb:
+        bpy.context.view_layer.update()
+        bpy.ops.object.select_all(action='DESELECT')
+        for item in collection.objects:
+            if item.type=='MESH':
+                item.select_set(True)
+        status=bpy.ops.export_scene.gltf(filepath=str(glb),use_selection=True,export_format='GLB',
+            export_apply=True,export_yup=True,export_materials='EXPORT',export_cameras=False,
+            export_lights=False,export_animations=False,export_extras=True,export_texcoords=True)
+        if 'FINISHED' not in status:
+            raise RuntimeError("Cannot export the evaluated portrait mesh")
     print(json.dumps(report, ensure_ascii=False))
 
 
@@ -160,13 +181,15 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("job", type=Path)
     ap.add_argument("output")
+    ap.add_argument("--glb")
     mode = ap.add_mutually_exclusive_group()
     mode.add_argument("--hairmesh")
     mode.add_argument("--runtime-copy", action="store_true")
     args = ap.parse_args(sys.argv[sys.argv.index("--")+1:])
     spec = json.loads(args.job.read_text(encoding="utf-8-sig"))
     build(spec, args.job.resolve().parent, new_path(args.output, ".blend"),
-          new_path(args.hairmesh, ".hairmesh") if args.hairmesh else None, args.runtime_copy)
+          new_path(args.hairmesh, ".hairmesh") if args.hairmesh else None, args.runtime_copy,
+          new_path(args.glb, ".glb") if args.glb else None)
 
 
 if __name__ == "__main__":

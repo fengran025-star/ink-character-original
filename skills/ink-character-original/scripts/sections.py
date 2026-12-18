@@ -249,12 +249,156 @@ def sew_pinna(s,rows,top,bottom,start,end,n,vs,fs,chart):
     return groups
 
 
-def closed_head(config, folder):
+revisedEar=[
+  [(10,317),(5,303),(-5,292),(-19,282),(-37,277),(-52,280),(-65,290),(-74,305),(-78,324),(-76,340),(-71,352),(-61,368),(-48,380),(-34,392),(-19,401),(-6,405),(6,403),(16,394),(21,380),(21,363),(18,353),(10,345),(12,332)],
+  [(4,316),(-2,303),(-11,294),(-22,287),(-37,283),(-49,285),(-61,295),(-69,310),(-72,324),(-69,338),(-66,350),(-57,363),(-45,374),(-33,386),(-20,394),(-7,397),(3,395),(10,388),(13,377),(12,365),(9,355),(4,346),(6,333)],
+  [(-2,317),(-7,308),(-15,301),(-26,294),(-37,292),(-46,295),(-53,301),(-59,313),(-62,325),(-60,338),(-55,350),(-50,357),(-38,367),(-27,377),(-16,381),(-6,385),(1,382),(5,376),(7,370),(6,364),(4,357),(0,351),(1,335)],
+  [(-7,317),(-11,310),(-18,304),(-27,299),(-37,298),(-44,301),(-50,308),(-54,316),(-55,325),(-54,336),(-49,346),(-43,355),(-35,363),(-23,369),(-14,372),(-6,378),(-2,377),(1,373),(2,369),(0,363),(-3,360),(-6,351),(-5,335)],
+  [(-7,320),(-13,315),(-20,313),(-28,310),(-33,307),(-38,307),(-44,313),(-47,321),(-48,328),(-46,337),(-41,346),(-36,353),(-29,358),(-22,362),(-13,365),(-7,371),(-5,371),(-3,369),(-4,366),(-7,363),(-10,359),(-11,350),(-7,338)],
+  [(-9,325),(-14,326),(-20,327),(-24,327),(-28,326),(-33,324),(-37,324),(-39,328),(-40,334),(-38,341),(-35,347),(-31,351),(-26,354),(-21,355),(-16,357),(-13,361),(-11,361),(-10,359),(-12,356),(-13,353),(-14,349),(-12,345),(-9,339)]
+]
+
+def sew_revised(s,rows,top,bottom,start,end,n,vs,fs,chart):
+    def ease(a,b,v):
+        k=max(0.,min(1.,(v-a)/(b-a)))
+        return k*k*(3.-2.*k)
+    def pick(row,z):
+        for (x,_,u),(X,_,v) in zip(row,row[1:]):
+            if u>=z>=v:return x+(X-x)*(z-u)/min(-.001,v-u)
+        return row[16][0]
+    def surface(z,y):
+        for j,r in enumerate(rows[:-1]):
+            if r[0][1]<=y<=rows[j+1][0][1]:
+                k=(y-r[0][1])/(rows[j+1][0][1]-r[0][1])
+                return pick(r,z)*(1.-k)+pick(rows[j+1],z)*k
+        return 0.
+    def at(row,t):
+        i=int(t);k=t-i
+        return Vector(row[i%len(row)]).lerp(Vector(row[(i+1)%len(row)]),k)
+    sid=lambda a,b:b*n+(s*a)%n
+    bd=[sid(i,top)for i in range(start,end+1)]
+    bd+=[sid(end,j)for j in range(top+1,bottom+1)]
+    bd+=[sid(i,bottom)for i in range(end-1,start-1,-1)]
+    bd+=[sid(start,j)for j in range(bottom-1,top,-1)]
+    uvsteps=[1.,2.,3.29,4.47,5.41,
+      5.9,6.81,7.74,8.54,9.29,9.81,10.19,10.46,10.76,11.18,11.79,12.42,13.04,
+      13.86,15.02,16.56,17.56,
+      18.02,18.61,19.13,19.44,19.68,19.93,20.23,20.53,21.01,21.66,22.19,23.]
+    uvsteps=uvsteps[1:]+uvsteps[:1]
+    uvsteps=uvsteps[1:]+uvsteps[:1]
+    assert len(uvsteps)==len(bd)
+    nu=len(bd)
+    def pin(v,j,r):
+        a=math.tau*j/nu
+        chart[v]=(.5+s*.25+.236*r*math.cos(a),.126+.117*r*math.sin(a))
+    for j,v in enumerate(bd):pin(v,j,1.)
+    groups=[]
+    prev=bd
+    for layer in range(10):
+        edge=[]
+        for j,t in enumerate(uvsteps):
+            # The rear rim lifts away from the scalp. At the front and
+            # lower lobe the cartilage turns gradually into cheek surface.
+            z,y=at(revisedEar[min(5,max(0,layer-3))],t)
+            z=(z+29.)*.932-30.;y=(y-342.)*.938+342.6
+            if layer<3:
+                _,v,w=vs[bd[j]]
+                rz=(1100.-w)*1.045
+                # The attached lower and front sectors approach the face
+                # monotonically. Only the free rear rim turns under itself.
+                lift=ease(-13.,-59.,z)*ease(394.,368.,y)
+                width=(.568,.315,.118)[layer]*(1.-lift)
+                sten=(0.,.187,.109)[layer]*lift
+                y+=width*(v-y)+sten*(343.-y)
+                z+=width*(rz-z)+sten*(-21.-z)
+                if layer==0 and lift>0:
+                    y+=lift*.37*(v-y)
+                    z+=lift*.37*(rz-z)
+            if layer==9:
+                z=(z+22)*.39-22.;y=(y-344)*.41+344
+            k=ease(14.,-59.,z)
+            back=ease(3.,-48.,z)*ease(410.,379.,y)
+            root=surface(z,y)
+            amt=(0.,.08,.53,.85,1.,.988,.79,.89,.61,.28)[layer]
+            rise=(2.4+15.47*k-3.3*ease(357.,285.,y)*k)*amt
+            edgeRelief=(0.,-.4,-1.31,0,1.9,2.5,-.82,.29,-1.1,-2.63)[layer]
+            x=root+rise+edgeRelief*(.11+.89*ease(13.,-25.,z))
+            if layer==0:x=root
+            a=len(vs)
+            vs.append(draw_space(x*s,y,z))
+            edge.append(a);groups.append(a)
+            pin(a,j,(.918,.846,.763,.67,.558,.447,.337,.241,.145,.062)[layer])
+        for j,v in enumerate(edge):
+            h=(j+1)%nu
+            fs.append((prev[j],prev[h],edge[h],v))
+        prev=edge
+    # Fair only the inner relief. Leave the rim and its opening fixed.
+    # The last concha loops carry unequal arc intervals, so solve across
+    # the short spokes before subdividing. Keep both sides mirrored.
+    for step in range(3):
+        before=list(vs)
+        for i in range(6,10):
+            for j in range(nu):
+                a=groups[i*nu+j]
+                around=[(j-1)%nu,(j+1)%nu]
+                support=[groups[i*nu+q]for q in around]+[groups[(i-1)*nu+j]]
+                if i<9:support.append(groups[(i+1)*nu+j])
+                w=(.094,.281,.395,.184)[i-6]
+                vs[a]=tuple((1.-w)*v+w*sum(before[q][d]for q in support)/len(support)for d,v in enumerate(before[a]))
+    fs.append(tuple(prev))
+    return groups
+
+
+def portrait_uv(mesh, rows, vs, used, maps):
+    """Apply by loop after remapping and normal orientation. Preserve the rear seam."""
+    m, n = mesh, 42
+    lay=m.uv_layers.new(name='Portrait')
+    for f in m.polygons:
+       ring=[used[v]for v in f.vertices]
+       is_patch=any(i>=len(rows)*n for i in ring)
+       left=any(v%n>n//2 for v in ring)
+       for l in f.loop_indices:
+          v=used[m.loops[l].vertex_index]
+          if is_patch:
+              lay.data[l].uv=maps[v]
+              continue
+          i=v%n;j=v//n
+          a=min(i,n-i)/(n*.5)
+          y=rows[j][0][1]
+          sx=-1 if left else 1
+          u=.5+sx*.489*a**.839
+          if len(f.vertices)==n:
+              x,z,depth=vs[v]
+              u=.92+x*.00183;y=13-(depth-1100)*.16 if not j else 519-(depth-932)*.75
+          lay.data[l].uv=(u,1-(y+2)/730.)
+
+
+def closed_head(config, folder, with_chart=False):
     rows = load_rings(config, folder)
     n = 42
     vs, fs, chart = [], [], {}
     ears = config.get("ears", False)
+    variant = config.get("ear_fit", "revised")
+    if variant not in ("early", "revised"):
+        raise ValueError("ear_fit must be early or revised")
+    sewing = sew_pinna
     top, bottom, start, end = 9, 22, 15, 19
+    if ears and variant == "revised":
+        if len(rows) < 25 or any(abs(row[14][2]-row[15][2]) < 1e-8 for row in rows[7:25]):
+            raise ValueError("Revised ear seam needs 25 rows and separate depth at columns 14,15")
+        sewing = sew_revised
+        top, bottom, start, end = 8, 23, 15, 17
+        # Keep the temporal seam ahead of the lobe. The neighbouring
+        # longitudinal rows retain their fitted cheek positions. Place the
+        # seam on the interpolated cheek line instead of projecting ear
+        # vertices through the previous, recessed boundary.
+        for j in range(7,25):
+            row=rows[j]
+            x,y,z=row[15]
+            a,b,c=row[14]
+            front=[19,20,21,21,22,23.3,24.8,25.4,25.74,25.9,26.1,25.94,25.35,24.9,24.6,24.2,23.35,22.86][j-7]
+            u=min(.91,max(.0,(front-z)/(c-z)))
+            row[15]=(x+(a-x)*u,y+(b-y)*u,z+(c-z)*u)
     if ears and (len(rows) <= bottom + 1 or rows[top][0][1] >= 342 or rows[bottom][0][1] <= 342):
         raise ValueError("Ear border requires matching temporal stations from rows 9 to 22")
     for j, row in enumerate(rows):
@@ -269,10 +413,17 @@ def closed_head(config, folder):
     groups = {}
     if ears:
         for sign, side in [(1, "L"), (-1, "R")]:
-            groups["Helix."+side] = sew_pinna(sign, rows, top, bottom, start, end, n, vs, fs, chart)
+            groups["Helix."+side] = sewing(sign, rows, top, bottom, start, end, n, vs, fs, chart)
     used = sorted({i for f in fs for i in f})
     idx = {v: k for k, v in enumerate(used)}
     coords = [(vs[i][0], vs[i][1], (1100-vs[i][2])*1.045) for i in used]
-    return coords, [[idx[i] for i in f] for f in fs], {
+    if config.get("basis", "drawn") != "drawn":
+        for name, lo, hi, cut in [("Eye plane",245,368,151),("Smile",397,464,74),
+                ("Malar contour",357,421,145),("Bridge",290,410,30),("Jaw",448,502,220)]:
+            groups[name] = [i for i in used if lo <= vs[i][1] <= hi and abs(vs[i][0]) < cut and vs[i][2]<1040]
+    result = coords, [[idx[i] for i in f] for f in fs], {
         key: [idx[i] for i in group] for key, group in groups.items()
     }
+    if with_chart:
+        return (*result, (rows, vs, used, chart))
+    return result

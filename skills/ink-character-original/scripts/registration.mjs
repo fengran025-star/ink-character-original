@@ -30,7 +30,9 @@ export function comparison(ref,raw){
  for(let [idx,i] of signed.entries()){
    add('brow'+idx,ref.brows?.[idx],raw.brows?.[i],.44)
    add('iris'+idx,ref.iris?.[idx],raw.irises?.[i],.79)
-   if(!ref.lids?.[idx]||!raw.lifts?.[i])continue
+   const lid=ref.lids?.[idx], pair=raw.lifts?.[i]
+   if(!Array.isArray(lid)||lid.length!==4||!lid.every(Number.isFinite)||
+      !Array.isArray(pair)||pair.length!==2||!pair.every(valid))continue
    const [x,y,x1,y1]=ref.lids[idx]
    const down=([x,y])=>mono?y:y*Math.cos(angle(A))-x*Math.sin(angle(A))
    const height=down([x1,y1])-down([x,y])
