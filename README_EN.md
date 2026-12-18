@@ -2,12 +2,16 @@
 
 [简体中文](README.md) ｜ **English**　 ·　 Original Edition
 
+This edition preserves the original workflow and settings. For new characters and model revisions, use [Ink Character Enhanced](https://github.com/fengran025-star/ink-character-enhanced).
+
 A character modeling skill for Codex and other AI agents. Build editable forms in Blender, then inspect faces, hair, school uniforms and motion in Three.js from matching camera angles.
 
 <!-- local-gallery:start -->
 [![Takagi in the school uniform, full figure and close views in color, wireframe and clay](gallery/showcase.png)](gallery/showcase.png)
 
 [More angles and rear views](gallery/views.png) · The R20 model in its original studio viewer. Each row uses the same camera and frame. The clay view suppresses eye and mouth colors.
+
+The R20 images show an unofficial modeling study of *Teasing Master Takagi-san* by Soichiro Yamamoto. They are for demonstration only. Rights remain with their respective holders. This project has no official affiliation and offers no character model or assets for download.
 
 <!-- local-gallery:end -->
 Start with a specific discrepancy. A character can look right from the front yet lose her expression in a three-quarter view. A clear hair contour can hide a crease on the other side. This edition gives the agent a way to reproduce the shot, locate the change and protect views the artist already likes.

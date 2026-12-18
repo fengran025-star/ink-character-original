@@ -2,12 +2,16 @@
 
 **简体中文** ｜ [English](README_EN.md)　 ·　 Original Edition
 
+这里保留最初的制作流程和工程参数。制作新角色或修正已有模型，推荐使用 [Ink Character 优化版](https://github.com/fengran025-star/ink-character-enhanced)。
+
 从角色参考到 Blender 控制网和 Three.js 实机，用相同机位检查五官、发束、校服和动作。
 
 <!-- local-gallery:start -->
 [![高木同学校服全身、斜侧与闭眼笑，成图、网格与灰模](gallery/showcase.png)](gallery/showcase.png)
 
 [更多角度与全身背侧](gallery/views.png) · R20 校服模型。每行同一机位、同一时刻。灰模关闭了眼睛与口腔的着色。
+
+高木同学校服案例为《擅长捉弄人的高木同学》（原作山本崇一朗）的非官方建模练习。图片仅作效果展示，相关权利归各自权利人。本项目与官方无关联，不提供该角色模型或素材下载。
 
 <!-- local-gallery:end -->
 适用于 Codex 和能读取本地技能文件的 AI。让 AI 先对齐参考姿势，再查“正面像、转头就不像”“发束突然折进去”“闭眼笑时嘴太扁”等问题。原版保留了当时的参数、失败案例和回退办法。
