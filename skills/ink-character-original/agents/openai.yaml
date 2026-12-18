@@ -1,0 +1,4 @@
+interface:
+  display_name: "二次元角色建模 · 原版"
+  short_description: "按原工程流程处理校服角色的转面、表情、发束接触、姿势和交付"
+  default_prompt: "使用 $ink-character-original，先告诉我怎么按图号或圈画反馈，再盘点各角度参考。如果需要 AI 补图，按我的指令生成并等我确认用途。之后按同机位检查处理最主要的问题。"
