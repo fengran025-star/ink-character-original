@@ -57,7 +57,7 @@ FILES = [
     "scripts/uniform.mjs",
     "scripts/view-fit.mjs",
 ]
-META = ["README.md", "NOTICE.md", "LICENSE", ".gitignore", "tools/install.py", "tools/package.py"]
+META = ["README.md", "README_EN.md", "NOTICE.md", "LICENSE", ".gitignore", "tools/install.py", "tools/package.py"]
 GALLERY = ["gallery/showcase.png", "gallery/views.png"]
 
 
@@ -66,7 +66,7 @@ def content(path, media):
     if file.is_symlink() or not file.resolve().is_relative_to(ROOT):
         raise ValueError(path)
     data = file.read_bytes()
-    if path == "README.md" and not media:
+    if path in {"README.md", "README_EN.md"} and not media:
         text, count = re.subn(r"<!-- local-gallery:start -->.*?<!-- local-gallery:end -->\s*",
                               "", data.decode("utf-8"), flags=re.S)
         if count != 1 or "gallery/" in text:
